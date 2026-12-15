@@ -49,6 +49,11 @@
         }
       : { price: subscription.price, discountPrice: subscription.discountPrice };
 
+  // An AUTOMATIC price without its ex-VAT figure is incl. VAT, so it gets no marker.
+  const isMarkedExVat = (subscription: PaywallSubscription) =>
+    exVat &&
+    (subscription.priceMode !== 'AUTOMATIC' || typeof subscription.priceExcludingTax === 'number');
+
   const hasAnyDiscountedPrice = () =>
     subscriptions.some((subscription) => {
       const { price, discountPrice } = shownPrices(subscription);
@@ -81,6 +86,7 @@
     {@const { price, discountPrice } = shownPrices(subscription)}
     {@const hasPrice = typeof price === 'number'}
     {@const hasDiscountPrice = typeof discountPrice === 'number'}
+    {@const markedExVat = isMarkedExVat(subscription)}
     {@const { headline: periodText, regular: regularPeriodText } = getPeriodTexts(subscription, t)}
 
     {#if horizontal}
@@ -104,7 +110,7 @@
                     <span class="font-bold text-2xl @xs/box:text-3xl whitespace-nowrap">
                       {formatAmount((hasDiscountPrice ? discountPrice : price) as number)}
                       {currency}
-                      {#if exVat}
+                      {#if markedExVat}
                         <span class="text-sm font-normal">{t('excl_vat')}</span>
                       {/if}
                     </span>
@@ -192,7 +198,7 @@
             <div class="text-base font-bold leading-none">
               {formatAmount(discountPrice as number)}
               {currency}
-              {#if exVat}
+              {#if markedExVat}
                 <span class="text-sm font-normal">{t('excl_vat')}</span>
               {/if}
               {#if periodText}
@@ -209,7 +215,7 @@
             >
               {formatAmount(price as number)}
               {currency}
-              {#if exVat && !hasDiscountPrice}
+              {#if markedExVat && !hasDiscountPrice}
                 <span class="text-sm font-normal">{t('excl_vat')}</span>
               {/if}
               {#if regularPeriodText}

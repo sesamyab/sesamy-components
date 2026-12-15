@@ -140,6 +140,15 @@ describe.each([
     );
   });
 
+  it('does not mark an AUTOMATIC price that has no ex-VAT figure', () => {
+    const { container } = renderExVat([
+      subscription({ priceMode: 'AUTOMATIC', discountPrice: undefined })
+    ]);
+
+    expect(container.textContent).not.toContain('excl_vat');
+    expect(exVatPriceLines(container)).toEqual(expect.arrayContaining(['199 NOK / 3 måneder']));
+  });
+
   it('shows no marker when the paywall is not ex VAT', () => {
     const { container } = renderSubscriptions(
       [
