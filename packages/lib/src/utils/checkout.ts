@@ -69,17 +69,19 @@ const UTM_ATTRIBUTES = [
 export type UtmAttribution = Partial<Record<(typeof UTM_ATTRIBUTES)[number][0], string>>;
 
 /**
- * The checkout attribution for the `utm-*` attributes on the paywall element.
+ * The checkout UTM attribution, per field: the `utm-*` attribute on the paywall
+ * element, else the paywall's `settings.attribution` from the portal.
  *
- * Only the attributes that are actually set. An unset one sent as undefined
+ * Only the fields that are actually set. An unset one sent as undefined
  * would override the UTMs sesamy-js stored from the landing URL.
  */
 export const utmAttribution = (
-  props?: Partial<Record<(typeof UTM_ATTRIBUTES)[number][1], string>>
+  props?: Partial<Record<(typeof UTM_ATTRIBUTES)[number][1], string>>,
+  paywallAttribution?: UtmAttribution
 ): UtmAttribution => {
   const utm: UtmAttribution = {};
   for (const [key, attribute] of UTM_ATTRIBUTES) {
-    const value = props?.[attribute];
+    const value = props?.[attribute]?.trim() || paywallAttribution?.[key]?.trim();
     if (value) utm[key] = value;
   }
   return utm;

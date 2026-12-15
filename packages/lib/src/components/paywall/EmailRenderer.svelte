@@ -201,7 +201,7 @@
         price: product.price,
         currency,
         attribution: {
-          ...utmAttribution(userProps),
+          ...utmAttribution(userProps, paywall.settings?.attribution),
           ...(articleUrl ? { itemSrc: articleUrl } : {}),
           source: 'PAYWALL' as const,
           sourceId: paywall.id,

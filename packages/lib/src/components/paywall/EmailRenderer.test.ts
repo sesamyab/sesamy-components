@@ -216,6 +216,29 @@ describe('email template', () => {
     });
   });
 
+  it('sends the portal utm tags, with a utm attribute winning per field', async () => {
+    stubLocation();
+    const { created } = renderPaywall(
+      paywall({
+        settings: { attribution: { utmSource: 'portal-source', utmCampaign: 'portal-campaign' } }
+      }),
+      { 'utm-source': 'attribute-source' }
+    );
+
+    await submit('reader@example.com');
+
+    await waitFor(() => expect(created).toHaveLength(1));
+    expect(created[0]).toMatchObject({
+      attribution: {
+        utmSource: 'attribute-source',
+        utmCampaign: 'portal-campaign',
+        itemSrc: ARTICLE_URL,
+        source: 'PAYWALL',
+        sourceId: 'paywall_1'
+      }
+    });
+  });
+
   it('falls back to the first option when none is selected', async () => {
     stubLocation();
     const { created } = renderPaywall(

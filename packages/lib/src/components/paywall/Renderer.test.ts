@@ -736,4 +736,45 @@ describe('checkout attribution', () => {
       sourceId: 'paywall_1'
     });
   });
+
+  it('sends the utm tags set on the paywall in the portal', async () => {
+    stubLocation();
+    const { created } = renderPaywall(
+      paywall({
+        settings: { attribution: { utmSource: 'portal-source', utmTerm: ' ', utmContent: 'box' } }
+      })
+    );
+
+    await buyFirstBox();
+
+    await waitFor(() => expect(created).toHaveLength(1));
+    expect(sentAttribution(created)).toEqual({
+      utmSource: 'portal-source',
+      utmContent: 'box',
+      itemSrc: ARTICLE_URL,
+      source: 'PAYWALL',
+      sourceId: 'paywall_1'
+    });
+  });
+
+  it('lets a utm attribute win over the portal setting, field by field', async () => {
+    stubLocation();
+    const { created } = renderPaywall(
+      paywall({
+        settings: { attribution: { utmSource: 'portal-source', utmMedium: 'portal-medium' } }
+      }),
+      { 'utm-source': 'attribute-source', 'utm-medium': ' ' }
+    );
+
+    await buyFirstBox();
+
+    await waitFor(() => expect(created).toHaveLength(1));
+    expect(sentAttribution(created)).toEqual({
+      utmSource: 'attribute-source',
+      utmMedium: 'portal-medium',
+      itemSrc: ARTICLE_URL,
+      source: 'PAYWALL',
+      sourceId: 'paywall_1'
+    });
+  });
 });
