@@ -40,6 +40,10 @@ export type PaywallSubscription = {
   // Discount duration, when longer than one discountPeriod
   discountMonths?: number;
   trialDays?: number;
+  // Display-only, with settings.showPricesExVat on AUTOMATIC subscriptions;
+  // price and discountPrice stay incl. VAT for tracking and checkout
+  priceExcludingTax?: number;
+  discountPriceExcludingTax?: number;
   features?: string[];
   url?: string;
   buttonText?: string;
@@ -72,6 +76,8 @@ export type PaywallSettings = {
   // Paywall-wide default for the label of the button back to the publisher,
   // used for every option that does not carry its own `redirectLabel`.
   redirectLabel?: string;
+  // Show prices excl. VAT, with an "excl. VAT" marker. MANUAL prices are typed ex VAT.
+  showPricesExVat?: boolean;
   styling: {
     showBackground: boolean;
     backgroundColor?: string;
