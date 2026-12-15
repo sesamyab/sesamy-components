@@ -72,6 +72,14 @@ export type PaywallSettings = {
   // Paywall-wide default for the label of the button back to the publisher,
   // used for every option that does not carry its own `redirectLabel`.
   redirectLabel?: string;
+  // UTM tags set in the portal; a `utm-*` attribute on the element wins per field.
+  attribution?: {
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    utmTerm?: string;
+    utmContent?: string;
+  };
   styling: {
     showBackground: boolean;
     backgroundColor?: string;

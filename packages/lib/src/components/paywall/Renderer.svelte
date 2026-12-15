@@ -209,7 +209,7 @@
         price: selectedProduct.price,
         currency,
         attribution: {
-          ...utmAttribution(userProps),
+          ...utmAttribution(userProps, paywall.settings?.attribution),
           // Attribute the checkout to this paywall's article: the explicit
           // `item-src` attribute, or the URL resolved from the paywall host
           // (which itself falls back to the page URL in sesamy-js).
