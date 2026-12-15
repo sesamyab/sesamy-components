@@ -16,6 +16,8 @@
     horizontal?: boolean;
     subscriptions: PaywallSubscription[];
     currency: string;
+    // Show the ex-VAT prices with an "excl. VAT" marker
+    exVat?: boolean;
     selectProduct: Function;
     loading?: boolean;
     onCheckout?: (subscription: PaywallSubscription) => void;
@@ -25,6 +27,7 @@
     horizontal = false,
     subscriptions,
     currency,
+    exVat = false,
     t,
     selectProduct,
     loading = false,
@@ -33,12 +36,21 @@
 
   let loadingId = $state<string | undefined>(undefined);
 
+  const formatAmount = (amount: number) =>
+    Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+
+  // Display only: price and discountPrice stay incl. VAT for tracking and
+  // checkout. MANUAL prices carry no ex-VAT fields: they are typed ex VAT.
+  const shownPrices = (subscription: PaywallSubscription) =>
+    exVat && typeof subscription.priceExVat === 'number'
+      ? { price: subscription.priceExVat, discountPrice: subscription.discountPriceExVat }
+      : { price: subscription.price, discountPrice: subscription.discountPrice };
+
   const hasAnyDiscountedPrice = () =>
-    subscriptions.some(
-      (subscription) =>
-        typeof subscription.discountPrice === 'number' &&
-        subscription.discountPrice < (subscription.price || Infinity)
-    );
+    subscriptions.some((subscription) => {
+      const { price, discountPrice } = shownPrices(subscription);
+      return typeof discountPrice === 'number' && discountPrice < (price || Infinity);
+    });
 </script>
 
 <SelectionGroup
@@ -55,16 +67,15 @@
       id,
       title,
       description,
-      price,
       features,
       selected,
       tag,
       buttonText,
       url,
-      discountPrice,
       readMoreLink,
       readMoreText
     } = subscription}
+    {@const { price, discountPrice } = shownPrices(subscription)}
     {@const hasPrice = typeof price === 'number'}
     {@const hasDiscountPrice = typeof discountPrice === 'number'}
     {@const { headline: periodText, regular: regularPeriodText } = getPeriodTexts(subscription, t)}
@@ -88,8 +99,11 @@
                 <div class="mb-3">
                   <div>
                     <span class="font-bold text-2xl @xs/box:text-3xl whitespace-nowrap">
-                      {hasDiscountPrice ? discountPrice : price}
+                      {formatAmount((hasDiscountPrice ? discountPrice : price) as number)}
                       {currency}
+                      {#if exVat}
+                        <span class="text-sm font-normal">{t('excl_vat')}</span>
+                      {/if}
                     </span>
                     <span class="font-bold whitespace-nowrap @xs/box:text-lg">
                       {periodText && ` / ${periodText}`}
@@ -99,7 +113,7 @@
                     <div class="h-6 @xs/box:h-7">
                       {#if hasDiscountPrice}
                         <div class="text-gray-500 line-through @xs/box:text-lg">
-                          {price}
+                          {formatAmount(price as number)}
                           {currency}
                           {#if regularPeriodText}
                             {' '}/ {regularPeriodText}
@@ -173,8 +187,11 @@
         <div class="column-left @md:column-right">
           {#if hasDiscountPrice}
             <div class="text-base font-bold leading-none">
-              {discountPrice}
+              {formatAmount(discountPrice as number)}
               {currency}
+              {#if exVat}
+                <span class="text-sm font-normal">{t('excl_vat')}</span>
+              {/if}
               {#if periodText}
                 {' '}/ {periodText}
               {/if}
@@ -187,8 +204,11 @@
                 hasDiscountPrice && 'line-through text-gray-400 text-sm'
               )}
             >
-              {price}
+              {formatAmount(price as number)}
               {currency}
+              {#if exVat && !hasDiscountPrice}
+                <span class="text-sm font-normal">{t('excl_vat')}</span>
+              {/if}
               {#if regularPeriodText}
                 {' '}/ {regularPeriodText}
               {/if}

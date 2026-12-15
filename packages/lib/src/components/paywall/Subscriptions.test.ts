@@ -98,4 +98,53 @@ describe.each([
       expect.arrayContaining(['99 NOK / timeperiod_quarter', '199 NOK / timeperiod_month'])
     );
   });
+
+  const exVatPriceLines = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll('div'))
+      .map((el) => el.textContent?.replace(/\s+/g, ' ').trim())
+      .filter((text): text is string => !!text && /^[\d.]+ NOK/.test(text));
+
+  const renderExVat = (subscriptions: PaywallSubscription[]) =>
+    render(Subscriptions, {
+      props: {
+        t: (key: string) => key,
+        horizontal,
+        subscriptions,
+        currency: 'NOK',
+        exVat: true,
+        selectProduct: () => {}
+      }
+    });
+
+  it('shows the ex-VAT prices with the marker on the headline price', () => {
+    const { container } = renderExVat([
+      subscription({ priceMode: 'AUTOMATIC', priceExVat: 159.2, discountPriceExVat: 79.2 })
+    ]);
+
+    const lines = exVatPriceLines(container);
+    expect(lines).toEqual(
+      expect.arrayContaining(['79.20 NOK excl_vat / 3 måneder', '159.20 NOK / 3 måneder'])
+    );
+    expect(lines.join(' | ')).not.toMatch(/\b(99|199) NOK/);
+  });
+
+  it('marks typed MANUAL prices without converting them', () => {
+    const { container } = renderExVat([subscription({ discountPrice: undefined })]);
+
+    expect(exVatPriceLines(container)).toEqual(
+      expect.arrayContaining(['199 NOK excl_vat / 3 måneder'])
+    );
+  });
+
+  it('shows no marker when the paywall is not ex VAT', () => {
+    const { container } = renderSubscriptions(
+      [subscription({ priceMode: 'AUTOMATIC', priceExVat: 159.2, discountPriceExVat: 79.2 })],
+      horizontal
+    );
+
+    expect(container.textContent).not.toContain('excl_vat');
+    expect(priceLines(container)).toEqual(
+      expect.arrayContaining(['99 NOK / 3 måneder', '199 NOK / 3 måneder'])
+    );
+  });
 });

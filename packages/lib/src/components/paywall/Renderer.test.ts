@@ -737,3 +737,24 @@ describe('checkout attribution', () => {
     });
   });
 });
+
+describe('ex-VAT paywall', () => {
+  it('shows the ex-VAT price but tracks and checks out with the incl.-VAT price', async () => {
+    stubLocation();
+    const { api, created } = renderPaywall(
+      paywall({
+        subscriptions: [subscription({ priceMode: 'AUTOMATIC', price: 199, priceExVat: 159.2 })],
+        settings: { showPricesExVat: true }
+      })
+    );
+    const trackSpy = vi.spyOn(api.analytics, 'track');
+
+    expect((await screen.findByText(/159\.20/)).textContent).toContain('excl_vat');
+    expect(screen.queryByText(/199/)).toBeNull();
+    await userEvent.click(await screen.findByRole('button', { name: 'continue' }));
+
+    await waitFor(() => expect(created).toHaveLength(1));
+    expect((created[0] as unknown as { price: number }).price).toBe(199);
+    expect(trackSpy).toHaveBeenCalledWith('addToCart', expect.objectContaining({ price: 199 }));
+  });
+});

@@ -108,7 +108,8 @@
       useDefaultLogo,
       styling,
       redirectUrl: paywallRedirectUrl,
-      redirectLabel: paywallRedirectLabel
+      redirectLabel: paywallRedirectLabel,
+      showPricesExVat
     }
   } = paywall;
 
@@ -449,6 +450,7 @@
                   {subscriptions}
                   {t}
                   {currency}
+                  exVat={showPricesExVat === true}
                   {selectProduct}
                   {loading}
                   onCheckout={onBoxCheckout}
