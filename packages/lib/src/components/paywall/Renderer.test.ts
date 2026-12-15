@@ -743,7 +743,9 @@ describe('ex-VAT paywall', () => {
     stubLocation();
     const { api, created } = renderPaywall(
       paywall({
-        subscriptions: [subscription({ priceMode: 'AUTOMATIC', price: 199, priceExVat: 159.2 })],
+        subscriptions: [
+          subscription({ priceMode: 'AUTOMATIC', price: 199, priceExcludingTax: 159.2 })
+        ],
         settings: { showPricesExVat: true }
       })
     );

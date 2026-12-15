@@ -118,7 +118,11 @@ describe.each([
 
   it('shows the ex-VAT prices with the marker on the headline price', () => {
     const { container } = renderExVat([
-      subscription({ priceMode: 'AUTOMATIC', priceExVat: 159.2, discountPriceExVat: 79.2 })
+      subscription({
+        priceMode: 'AUTOMATIC',
+        priceExcludingTax: 159.2,
+        discountPriceExcludingTax: 79.2
+      })
     ]);
 
     const lines = exVatPriceLines(container);
@@ -138,7 +142,13 @@ describe.each([
 
   it('shows no marker when the paywall is not ex VAT', () => {
     const { container } = renderSubscriptions(
-      [subscription({ priceMode: 'AUTOMATIC', priceExVat: 159.2, discountPriceExVat: 79.2 })],
+      [
+        subscription({
+          priceMode: 'AUTOMATIC',
+          priceExcludingTax: 159.2,
+          discountPriceExcludingTax: 79.2
+        })
+      ],
       horizontal
     );
 

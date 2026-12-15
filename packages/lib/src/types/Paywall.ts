@@ -42,8 +42,8 @@ export type PaywallSubscription = {
   trialDays?: number;
   // Display-only, with settings.showPricesExVat on AUTOMATIC subscriptions;
   // price and discountPrice stay incl. VAT for tracking and checkout
-  priceExVat?: number;
-  discountPriceExVat?: number;
+  priceExcludingTax?: number;
+  discountPriceExcludingTax?: number;
   features?: string[];
   url?: string;
   buttonText?: string;
