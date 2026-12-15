@@ -177,4 +177,12 @@ describe.each([
       expect.arrayContaining(['99 NOK / 3 måneder', '199 NOK / 3 måneder'])
     );
   });
+
+  // A trailing space in the large headline font widens the gap before the period.
+  it('leaves no trailing space in the boxes headline price when not ex VAT', () => {
+    const { container } = renderSubscriptions([subscription()], true);
+
+    const headline = container.querySelector('span.text-2xl');
+    expect(headline?.textContent).toMatch(/NOK$/);
+  });
 });

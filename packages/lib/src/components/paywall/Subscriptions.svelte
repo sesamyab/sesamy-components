@@ -114,10 +114,9 @@
                   <div>
                     <span class="font-bold text-2xl @xs/box:text-3xl whitespace-nowrap">
                       {formatAmount((hasDiscountPrice ? discountPrice : price) as number)}
-                      {currency}
-                      {#if markedExVat}
-                        <span class="text-sm font-normal">{t('excl_vat')}</span>
-                      {/if}
+                      {currency}{#if markedExVat}{' '}<span class="text-sm font-normal"
+                          >{t('excl_vat')}</span
+                        >{/if}
                     </span>
                     <span class="font-bold whitespace-nowrap @xs/box:text-lg">
                       {periodText && ` / ${periodText}`}
