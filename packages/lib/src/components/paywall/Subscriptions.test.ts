@@ -149,6 +149,17 @@ describe.each([
     expect(exVatPriceLines(container)).toEqual(expect.arrayContaining(['199 NOK / 3 måneder']));
   });
 
+  it('shows the incl.-VAT pair, unmarked, when the discount has no ex-VAT figure', () => {
+    const { container } = renderExVat([
+      subscription({ priceMode: 'AUTOMATIC', priceExcludingTax: 159.2 })
+    ]);
+
+    expect(container.textContent).not.toContain('excl_vat');
+    expect(exVatPriceLines(container)).toEqual(
+      expect.arrayContaining(['99 NOK / 3 måneder', '199 NOK / 3 måneder'])
+    );
+  });
+
   it('shows no marker when the paywall is not ex VAT', () => {
     const { container } = renderSubscriptions(
       [

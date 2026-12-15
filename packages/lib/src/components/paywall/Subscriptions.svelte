@@ -41,18 +41,23 @@
 
   // Display only: price and discountPrice stay incl. VAT for tracking and
   // checkout. MANUAL prices carry no ex-VAT fields: they are typed ex VAT.
+  // Complete when every amount on show has its ex-VAT figure.
+  const hasExVatPrices = (subscription: PaywallSubscription) =>
+    typeof subscription.priceExcludingTax === 'number' &&
+    (typeof subscription.discountPrice !== 'number' ||
+      typeof subscription.discountPriceExcludingTax === 'number');
+
   const shownPrices = (subscription: PaywallSubscription) =>
-    exVat && typeof subscription.priceExcludingTax === 'number'
+    exVat && hasExVatPrices(subscription)
       ? {
           price: subscription.priceExcludingTax,
           discountPrice: subscription.discountPriceExcludingTax
         }
       : { price: subscription.price, discountPrice: subscription.discountPrice };
 
-  // An AUTOMATIC price without its ex-VAT figure is incl. VAT, so it gets no marker.
+  // An AUTOMATIC price without its ex-VAT figures is incl. VAT, so it gets no marker.
   const isMarkedExVat = (subscription: PaywallSubscription) =>
-    exVat &&
-    (subscription.priceMode !== 'AUTOMATIC' || typeof subscription.priceExcludingTax === 'number');
+    exVat && (subscription.priceMode !== 'AUTOMATIC' || hasExVatPrices(subscription));
 
   const hasAnyDiscountedPrice = () =>
     subscriptions.some((subscription) => {
